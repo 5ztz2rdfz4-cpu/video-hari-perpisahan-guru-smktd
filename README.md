@@ -4,7 +4,16 @@
 Muhammad Nabil Ahnaf (Alumni Pelajar Tingkatan 6 SMKTD, Founder Salam Automobile)
 untuk Majlis Perpisahan Guru Tingkatan 6 SMKTD, 4 Disember 2026.
 
-Output: MP4, 1080×1920 (9:16), 30 fps, H.264 + AAC 48 kHz, −14 LUFS.
+Output (`output/`), semua H.264 + AAC, 30 fps, −14 LUFS, piksel segi empat, *faststart*:
+
+| Fail | Untuk | Spesifikasi |
+|---|---|---|
+| `*_WhatsApp_Penuh.mp4` | Hantar di chat WhatsApp | 720×1280, 1:42, 15 MB |
+| `*_Status_Story_1of2.mp4` | Status WhatsApp / IG Story (bahagian 1) | 1080×1920, 0:51, 14.5 MB |
+| `*_Status_Story_2of2.mp4` | Status WhatsApp / IG Story (bahagian 2) | 1080×1920, 0:50, 13.7 MB |
+| `*_HD_1080p.mp4` | Simpanan / Google Drive / YouTube | 1080×1920, 1:42, 59 MB |
+
+Dijana oleh `scripts/export_social.sh` daripada render induk.
 
 ## Struktur video (~102 s)
 
