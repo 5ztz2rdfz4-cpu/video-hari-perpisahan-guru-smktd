@@ -4,6 +4,8 @@ Usage: python3 build_edl.py <voice_clean.wav> <edl.json>
 
 1. Explicit removals (raw-clip seconds), chosen with the client:
    - filler "eh" (x3) and "Ok"
+   - the joke about inviting the teachers to his wedding ("Cikgu-cikgu jangan
+     risaulah. Kalau saya panjang umur, ada jodoh, saya jemput cikgu semua.")
    - the sentence about recording while driving (not suitable for an
      official school video)
    - the repeated "Terima kasih" after the closing salam
@@ -25,7 +27,7 @@ REMOVE = [  # (start, end, reason) - cut points checked by hand on the energy en
     (1.86, 2.60, 'filler "eh"'),
     (7.70, 8.44, 'filler "eh"'),
     (23.04, 29.24, 'driving sentence + filler "eh"'),
-    (81.42, 82.06, 'filler "Ok"'),
+    (77.30, 82.06, 'wedding-invitation joke + filler "Ok"'),
     (86.36, RAW_DUR, 'repeated "Terima kasih" at the end'),
 ]
 MAX_PAUSE = 0.55     # pauses longer than this are hesitations...

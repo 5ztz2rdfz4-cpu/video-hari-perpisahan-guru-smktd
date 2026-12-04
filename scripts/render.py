@@ -54,16 +54,18 @@ def raw_to_out(r, side):
 
 
 # ------------------------------------------------------------------ timeline (seconds)
-V0 = 7.2                       # edited speech starts here
+# Whole video kept under 90 s so it posts as ONE clip on WhatsApp Status.
+V0 = 5.5                       # edited speech starts here
+TITLE_K = 7.2 / V0             # title animation is designed on a 7.2 s card; play it faster
 V_END = V0 + D
-WIPE_IN = (6.25, 7.25)         # opening: gold-edged wipe from title card to video
+WIPE_IN = (V0 - 0.95, V0 + 0.05)   # opening: gold-edged wipe from title card to video
 WIPE_OUT = (V_END - 0.25, V_END + 0.85)
 LT_IN = V0 + raw_to_out(8.44, "start") - 0.1
 LT_OUT = V0 + raw_to_out(16.95, "end")
 HDR_IN, HDR_OUT = LT_OUT + 0.3, V_END - 0.3
-MSG_IN, MSG_OUT = V_END + 0.9, V_END + 9.1
-CRED_IN, CRED_OUT = V_END + 9.5, V_END + 17.9
-TOTAL = V_END + 18.9
+MSG_IN, MSG_OUT = V_END + 0.8, V_END + 6.8
+CRED_IN, CRED_OUT = V_END + 7.1, V_END + 11.5
+TOTAL = V_END + 11.9
 
 # ------------------------------------------------------------------ palette
 NAVY = np.array([10, 24, 48], np.float32)
@@ -692,6 +694,7 @@ def speech_frame(u, store):
 
 # ------------------------------------------------------------------ layers
 def title_layer(frame, t):
+    t *= TITLE_K
     out = 1 - ease((t - 5.7) / 0.6)
     if out <= 0:
         return
@@ -756,14 +759,14 @@ def message_layer(frame, t):
     for i, st in enumerate(SWOOSH):
         st.draw(frame, ease_in_out((t - MSG_IN - 0.6 - 0.25 * i) / 2.6), alpha=0.6 * out)
     for i, (kind, s) in enumerate(MSG):
-        t0 = MSG_IN + 0.1 + i * 0.36 + (0.3 if i > 4 else 0)
+        t0 = MSG_IN + 0.1 + i * 0.26 + (0.2 if i > 4 else 0)
         blend(frame, s, ease((t - t0) / 1.1) * out, dy=12 * (1 - ease_out((t - t0) / 1.5)))
 
 
 def credit_layer(frame, t):
     out = 1 - ease((t - (CRED_OUT - 1.0)) / 1.0)
     for key, d0 in (("by", 0.0), ("name", 0.3), ("rule", 0.6), ("a1", 0.8), ("a2", 1.0), ("logo", 1.35), ("div", 1.8), ("crest", 2.0), ("foot", 2.2)):
-        t0 = CRED_IN + d0
+        t0 = CRED_IN + 0.7 * d0
         blend(frame, C[key], ease((t - t0) / 1.0) * out, dy=10 * (1 - ease_out((t - t0) / 1.4)))
 
 

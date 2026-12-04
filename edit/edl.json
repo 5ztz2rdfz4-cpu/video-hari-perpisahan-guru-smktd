@@ -46,7 +46,7 @@
   ],
   [
    67.88,
-   81.42
+   77.3
   ],
   [
    82.06,
@@ -70,9 +70,9 @@
    "driving sentence + filler \"eh\""
   ],
   [
-   81.42,
+   77.3,
    82.06,
-   "filler \"Ok\""
+   "wedding-invitation joke + filler \"Ok\""
   ],
   [
    86.36,
@@ -114,5 +114,5 @@
    68.04
   ]
  ],
- "duration": 75.7
+ "duration": 71.58
 }

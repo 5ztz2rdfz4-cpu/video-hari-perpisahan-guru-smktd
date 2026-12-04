@@ -1,12 +1,12 @@
 """Write the subtitles as an .srt timed to the final edited video.
 
-Usage: python3 export_srt.py <edl.json> <cues.json> <out.srt> [v0=7.2]
+Usage: python3 export_srt.py <edl.json> <cues.json> <out.srt> [v0=5.5]
 """
 import json
 import sys
 
 edl_path, cues_path, out = sys.argv[1:4]
-V0 = float(sys.argv[4]) if len(sys.argv) > 4 else 7.2
+V0 = float(sys.argv[4]) if len(sys.argv) > 4 else 5.5
 segs = json.load(open(edl_path))["keep"]
 starts = [0.0]
 for a, b in segs:
