@@ -3,8 +3,8 @@
 Usage:
   python3 render.py <assets_dir> <edl.json> <cues.json> <out.mp4> [--preview T1 T2 ...]
 
-assets_dir must contain: raw.mov, salam_logo.png, school_crest.png (transparent),
-poster.jpg and fonts/ (Cormorant Garamond + Montserrat TTFs).
+assets_dir must contain: raw.mov, salam_logo.png, school_crest.png (transparent)
+and fonts/ (Cormorant Garamond + Montserrat TTFs).
 
 Look: deep navy base with burgundy + champagne-gold accents (the event theme
 "Olive Burgundi" blended with the brief's navy/gold), a restrained songket
@@ -61,10 +61,9 @@ WIPE_OUT = (V_END - 0.25, V_END + 0.85)
 LT_IN = V0 + raw_to_out(8.44, "start") - 0.1
 LT_OUT = V0 + raw_to_out(16.95, "end")
 HDR_IN, HDR_OUT = LT_OUT + 0.3, V_END - 0.3
-POSTER_IN, POSTER_OUT = V_END + 0.55, V_END + 7.6
-MSG_IN, MSG_OUT = V_END + 8.0, V_END + 16.2
-CRED_IN, CRED_OUT = V_END + 16.6, V_END + 25.0
-TOTAL = V_END + 26.0
+MSG_IN, MSG_OUT = V_END + 0.9, V_END + 9.1
+CRED_IN, CRED_OUT = V_END + 9.5, V_END + 17.9
+TOTAL = V_END + 18.9
 
 # ------------------------------------------------------------------ palette
 NAVY = np.array([10, 24, 48], np.float32)
@@ -434,7 +433,6 @@ def bg_frame(t, n, bands=1.0):
 # ------------------------------------------------------------------ assets & sprites
 salam = Image.open(f"{ASSETS}/salam_logo.png")
 crest = Image.open(f"{ASSETS}/school_crest.png").convert("RGBA")
-poster = Image.open(f"{ASSETS}/poster.jpg").convert("RGB")
 
 # --- opening title
 T = {}
@@ -556,27 +554,6 @@ def sub_alpha(t, a, b, joined_prev, joined_next):
     fin = 1.0 if joined_prev else clamp((t - a + SUB_FADE) / SUB_FADE)
     fout = 1.0 if joined_next else clamp((b + SUB_FADE - t) / SUB_FADE)
     return fin * fout
-
-# --- closing: poster (framed, slow Ken Burns)
-PW = 820
-PH = int(poster.height * PW / poster.width)
-PY = (H - PH) // 2 + 20
-POSTER_BIG = np.asarray(poster.resize((int(PW * 1.12), int(PH * 1.12)), Image.LANCZOS)).astype(np.float32)
-pf = Image.new("RGBA", (PW + 120, PH + 120), (0, 0, 0, 0))
-sh = Image.new("L", pf.size, 0)
-ImageDraw.Draw(sh).rectangle([60, 72, 60 + PW, 72 + PH], fill=170)
-sh = sh.filter(ImageFilter.GaussianBlur(22))
-pf = Image.merge("RGBA", (Image.new("L", pf.size, 2), Image.new("L", pf.size, 4), Image.new("L", pf.size, 12), sh))
-fr = Image.new("RGBA", (pf.size[0] * SS, pf.size[1] * SS), (0, 0, 0, 0))
-fd = ImageDraw.Draw(fr)
-fd.rectangle([50 * SS, 50 * SS, (70 + PW) * SS, (70 + PH) * SS], outline=GOLD + (255,), width=int(2 * SS))
-fd.rectangle([56 * SS, 56 * SS, (64 + PW) * SS, (64 + PH) * SS], outline=GOLD + (150,), width=int(1 * SS))
-for (cx_, cy_) in ((50, 50), (70 + PW, 50), (50, 70 + PH), (70 + PW, 70 + PH)):
-    s = 9 * SS
-    fd.polygon([(cx_ * SS, cy_ * SS - s), (cx_ * SS + s, cy_ * SS), (cx_ * SS, cy_ * SS + s), (cx_ * SS - s, cy_ * SS)], fill=GOLD + (255,))
-pf.alpha_composite(aa(fr, pf.size))
-POSTER_FRAME = Sprite(pf, (W - PW) / 2 - 60, PY - 60)
-POSTER_CAP = centered("GURU TINGKATAN 6  ·  SMK TAMAN DESA", font(SANS_MD, 21), GOLD, PY - 62, tracking=5, shadow=SH)
 
 # --- closing: message
 msg_f = fit_font("pengorbanan dan kenangan yang", SERIF_IT, 62, 880)
@@ -774,25 +751,6 @@ def header(frame, t):
     blend(frame, HDR["t2"], a, dx=-10 * (1 - ease_out((t - HDR_IN - 0.15) / 1.0)))
 
 
-def poster_layer(frame, t):
-    tin = t - POSTER_IN
-    a = ease(tin / 1.0) * (1 - ease((t - (POSTER_OUT - 0.8)) / 0.8))
-    if a <= 0:
-        return
-    rise = 30 * (1 - ease_out(tin / 1.4))
-    blend(frame, POSTER_CAP, ease((tin - 0.4) / 1.0) * a)
-    blend(frame, POSTER_FRAME, a, dy=rise)
-    p = clamp(tin / (POSTER_OUT - POSTER_IN))
-    z = 1.0 + 0.10 * ease_in_out(p)                        # slow push toward the teachers
-    bh, bw = POSTER_BIG.shape[:2]
-    cw, ch = bw / z, bh / z
-    cx, cy = bw / 2, bh * (0.5 + 0.06 * ease_in_out(p))
-    x0, y0 = int(clamp(cx - cw / 2, 0, bw - cw)), int(clamp(cy - ch / 2, 0, bh - ch))
-    img = cv2.resize(POSTER_BIG[y0:y0 + int(ch), x0:x0 + int(cw)], (PW, PH), interpolation=cv2.INTER_AREA)
-    X, Y = (W - PW) // 2, int(PY + rise)
-    frame[Y:Y + PH, X:X + PW] = frame[Y:Y + PH, X:X + PW] * (1 - a) + img * a
-
-
 def message_layer(frame, t):
     out = 1 - ease((t - (MSG_OUT - 0.8)) / 0.8)
     for i, st in enumerate(SWOOSH):
@@ -831,8 +789,6 @@ def compose(t, n, store):
         return vid
 
     bg = bg_frame(t, n)
-    if POSTER_IN - 0.1 < t < POSTER_OUT + 0.1:
-        poster_layer(bg, t)
     if MSG_IN - 0.1 < t < MSG_OUT + 0.1:
         message_layer(bg, t)
     if CRED_IN - 0.1 < t < CRED_OUT + 0.1:

@@ -52,13 +52,21 @@ MELODY = {
     1: [(0, 3, 74), (3, 1, 71)],
     2: [(0, 2, 72), (2, 2, 76)],
     3: [(0, 4, 72)],
-    24: [(0, 2, 76), (2, 1, 77), (3, 1, 76)],
-    25: [(0, 2, 74), (2, 2, 71)],
-    26: [(0, 2, 71), (2, 2, 79)],
-    27: [(0, 3, 76), (3, 1, 74)],
-    28: [(0, 2, 72), (2, 2, 74)],
-    29: [(0, 4, 72)],
 }
+# closing phrase: placed on the bars that start after the voice has finished,
+# keeping its ending (the final cadence) when fewer bars are available
+OUTRO_PHRASE = [[(0, 2, 76), (2, 1, 77), (3, 1, 76)],
+                [(0, 2, 74), (2, 2, 71)],
+                [(0, 2, 71), (2, 2, 79)],
+                [(0, 3, 76), (3, 1, 74)],
+                [(0, 2, 72), (2, 2, 74)],
+                [(0, 4, 72)]]
+
+
+first_free = next(b for b in range(BARS) if b * BAR_SEC >= SP_END + 0.3)
+avail = BARS - first_free
+for k, mel in enumerate(OUTRO_PHRASE[-avail:] if avail > 0 else []):
+    MELODY[first_free + k] = mel
 
 
 def sec_to_tick(s):
@@ -119,6 +127,8 @@ for b, name in enumerate(PROG):
 
     # melody on top where no one speaks
     for (st, ln, p) in MELODY.get(b, []):
+        if speaking(t + st * beat):
+            continue
         note(0, t + st * beat, ln * beat * 1.05, p + 12 if p < 72 else p, 58 + random.randint(-4, 4))
 
     # strings pad (close voicing octave 3-4) from bar 2, cello root from bar 5

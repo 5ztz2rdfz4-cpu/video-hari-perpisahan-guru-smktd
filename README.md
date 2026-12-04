@@ -6,16 +6,15 @@ untuk Majlis Perpisahan Guru Tingkatan 6 SMKTD, 4 Disember 2026.
 
 Output: MP4, 1080×1920 (9:16), 30 fps, H.264 + AAC 48 kHz, −14 LUFS.
 
-## Struktur video (~109 s)
+## Struktur video (~102 s)
 
 | Masa | Bahagian |
 |---|---|
 | 0:00 – 0:07 | Pembukaan: jalur songket, logo sekolah, tajuk *Setulus Penghargaan, Sejuta Kenangan*, swoosh emas |
 | 0:06 – 0:07 | Transisi *wipe* bertepi cahaya emas ke video |
 | 0:07 – 1:23 | Ucapan (sudah disunting), subtitle BM, lower-third pengenalan, label sekolah di atas |
-| 1:23 – 1:31 | Poster majlis berbingkai emas (zoom perlahan ke arah guru-guru) |
-| 1:31 – 1:39 | Mesej penghargaan |
-| 1:39 – 1:49 | Kredit penyampai + logo Salam Automobile + logo sekolah |
+| 1:23 – 1:32 | Mesej penghargaan |
+| 1:32 – 1:42 | Kredit penyampai + logo Salam Automobile + logo sekolah |
 
 ## Suntingan ucapan (`edit/edl.json`)
 
@@ -31,7 +30,7 @@ tahap *punch-in* (1.0× ↔ 1.075×) supaya *jump cut* nampak disengajakan.
 ## Pipeline
 
 Aset (tidak disimpan dalam repo) dalam satu folder `assets/`: `raw.mov`, `salam_logo.png`,
-`school_crest.png` (logo sekolah, latar dibuang), `poster.jpg`, `fonts/`
+`school_crest.png` (logo sekolah, latar dibuang), `fonts/`
 (Cormorant Garamond & Montserrat, SIL OFL).
 
 ```bash
@@ -43,10 +42,10 @@ python3 scripts/denoise_df3.py voice_raw.wav voice_df3.wav models/df3 20
 python3 scripts/build_edl.py voice_final.wav edit/edl.json
 python3 scripts/assemble_voice.py voice_final.wav edit/edl.json voice_edit.wav
 # 3. Muzik asli (piano + strings, digubah oleh skrip, dirender dengan FluidR3 GM)
-python3 scripts/compose_music.py score.mid 108.9 7.2 82.9
+python3 scripts/compose_music.py score.mid 101.8 7.2 82.9
 fluidsynth -ni -g 0.6 -r 48000 -F music.wav /usr/share/sounds/sf2/FluidR3_GM.sf2 score.mid
 # 4. Mix: muzik −17 LUFS di intro/penutup, ~18 LU di bawah suara + ducking
-python3 scripts/mix_audio.py voice_edit.wav music.wav mix.wav 7.2 82.9 108.9
+python3 scripts/mix_audio.py voice_edit.wav music.wav mix.wav 7.2 82.9 101.8
 # 5. Gambar: HDR(HLG)→SDR, grading warm, grafik & animasi
 python3 scripts/render.py assets edit/edl.json subtitles/cues.json video_only.mp4
 # 6. Gabung
