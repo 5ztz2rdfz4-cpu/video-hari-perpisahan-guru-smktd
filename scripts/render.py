@@ -543,7 +543,19 @@ SUBS = []
 for a, b, txt in json.load(open(CUES)):
     oa, ob = raw_to_out(a, "start"), raw_to_out(b, "end")
     if ob - oa >= 0.3:
-        SUBS.append((V0 + oa, V0 + ob, sub_sprite(txt)))
+        SUBS.append([V0 + oa, V0 + ob, sub_sprite(txt)])
+SUB_FADE = 0.15
+# back-to-back captions switch cleanly (no overlap); isolated ones fade in/out
+SUBS = [(a, b, s, i > 0 and a - SUBS[i - 1][1] < 0.3, i + 1 < len(SUBS) and SUBS[i + 1][0] - b < 0.3)
+        for i, (a, b, s) in enumerate(SUBS)]
+
+
+def sub_alpha(t, a, b, joined_prev, joined_next):
+    if joined_prev and t < a or joined_next and t >= b:
+        return 0.0
+    fin = 1.0 if joined_prev else clamp((t - a + SUB_FADE) / SUB_FADE)
+    fout = 1.0 if joined_next else clamp((b + SUB_FADE - t) / SUB_FADE)
+    return fin * fout
 
 # --- closing: poster (framed, slow Ken Burns)
 PW = 820
@@ -804,9 +816,9 @@ def compose(t, n, store):
         if LT_IN <= t <= LT_OUT:
             lower_third(vid, t)
         header(vid, t)
-        for a, b, s in SUBS:
-            if a - 0.15 <= t <= b + 0.15:
-                blend(vid, s, clamp((t - a + 0.15) / 0.15) * clamp((b + 0.15 - t) / 0.15))
+        for a, b, s, jp, jn in SUBS:
+            if a - SUB_FADE <= t <= b + SUB_FADE:
+                blend(vid, s, sub_alpha(t, a, b, jp, jn))
 
     if t < WIPE_IN[1]:
         bg = bg_frame(t, n, bands=ease_out((t - 0.2) / 1.2))
